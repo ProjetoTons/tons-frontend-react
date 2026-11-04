@@ -148,13 +148,15 @@ export default function NovoPedidoPage() {
   useEffect(() => {
     fetchPedidos()
       .then((pedidos) => {
-        let maiorNumero = 999;
+        let maiorNumero = 0;
         pedidos.forEach((p) => {
-          const num = parseInt(String(p.num_pedido).replace(/\D/g, ""), 10);
-          if (!isNaN(num) && num > maiorNumero) maiorNumero = num;
+          const numeroPedido = String(p.num_pedido ?? "").match(/(\d+)$/);
+          const num = Number(numeroPedido?.[1]);
+          if (Number.isSafeInteger(num) && num > maiorNumero) maiorNumero = num;
         });
         const proximo = maiorNumero + 1;
-        setFormData((prev) => ({ ...prev, numPedido: String(proximo) }));
+        const numPedido = `PED-${String(proximo).padStart(3, "0")}`;
+        setFormData((prev) => ({ ...prev, numPedido }));
       })
       .catch((err) => console.error("Erro ao calcular número do pedido:", err));
   }, []);

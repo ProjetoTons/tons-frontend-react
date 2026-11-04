@@ -253,10 +253,36 @@ function mapearPaginaPedidos(data, options) {
 export async function fetchPedidos(options) {
   if (!options) {
     const { data } = await http.get("/pedidos");
-    if (!Array.isArray(data)) {
-      throw new Error("A resposta de pedidos deve ser uma lista.");
+    if (Array.isArray(data)) return data.map(toFrontend);
+    if (!Array.isArray(data?.content)) {
+      throw new Error("A resposta de pedidos deve ser uma lista ou conter uma lista 'content'.");
     }
-    return data.map(toFrontend);
+
+    const pageSize = Number.isInteger(data.size) && data.size > 0
+      ? data.size
+      : data.content.length;
+    const totalPages = Number.isInteger(data.totalPages)
+      ? data.totalPages
+      : pageSize > 0 && Number.isFinite(data.totalElements)
+        ? Math.ceil(data.totalElements / pageSize)
+        : 1;
+    const pedidos = [...data.content];
+
+    if (totalPages > 1 && pageSize === 0) {
+      throw new Error("A resposta paginada de pedidos não informa um tamanho de página válido.");
+    }
+
+    for (let page = 1; page < totalPages; page += 1) {
+      const { data: nextPage } = await http.get("/pedidos", {
+        params: { page, size: pageSize },
+      });
+      if (!Array.isArray(nextPage?.content)) {
+        throw new Error(`A página ${page} da resposta de pedidos não contém uma lista 'content'.`);
+      }
+      pedidos.push(...nextPage.content);
+    }
+
+    return pedidos.map(toFrontend);
   }
 
   const {

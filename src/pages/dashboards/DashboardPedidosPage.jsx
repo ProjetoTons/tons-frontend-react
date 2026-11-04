@@ -6,12 +6,10 @@ import FilterTabsFeature from '@/features/filter-tabs/ui/FilterTabsFeature';
 import { StageAllocationChart } from '@/widgets/order-charts/StageAllocationChart';
 import { EmployeePerformanceChart } from '@/widgets/order-charts/EmployeePerformanceChart';
 import PedidosListWidget from '@/widgets/pedidos-list/PedidosListWidget';
-import { ServiceStatusModal } from '@/widgets/service-status-sidebar/ServiceStatusModal';
 import TopNavBar from '@/widgets/topnav-grafica/TopNavBar';
 import { EditMetas } from '@/widgets/edit-metas/EditMetas';
 
 export default function DashboardPedidosPage() {
-    const [showServiceStatus, setShowServiceStatus] = useState(false);
     
     // 1. Novo estado para controlar o modal de configuração de metas
     const [showMetasModal, setShowMetasModal] = useState(false);
@@ -39,13 +37,6 @@ export default function DashboardPedidosPage() {
                     </div>
                     <div className="flex items-center gap-2 lg:gap-3 flex-wrap">
                         <FilterTabsFeature />
-                        <button
-                            onClick={() => setShowServiceStatus(true)}
-                            className="flex items-center gap-2 px-3 py-1.5 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-50 transition-colors text-[10px] font-bold uppercase tracking-wide text-gray-600"
-                        >
-                            <span className="w-2 h-2 rounded-full bg-green-500"></span>
-                            Status
-                        </button>
                     </div>
                 </div>
 
@@ -69,11 +60,6 @@ export default function DashboardPedidosPage() {
                     </section>
                 </div>
             </div>
-
-            {/* Modal Status dos Serviços */}
-            {showServiceStatus && (
-                <ServiceStatusModal onClose={() => setShowServiceStatus(false)} />
-            )}
 
            {/* Modal para exibir metas */}
             {showMetasModal && (

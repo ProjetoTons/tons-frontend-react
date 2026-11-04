@@ -39,7 +39,7 @@ export default function PedidosListWidget() {
 
     // 1. Filtra os dados (Texto livre + Status de Conclusão)
     const filtrados = pedidos.filter((pedido) => {
-      const isConcluido = pedido.status === 'finalizado' || pedido.status === 'enviado' || pedido.etapa_pedido === 'Finalizados';
+      const isConcluido = pedido.status === 'finalizado' || pedido.etapa_pedido === 'Finalizados';
       const isCancelado = pedido.status === 'cancelado' || pedido.etapa_pedido === 'Cancelado';
 
       if (showCompleted) {

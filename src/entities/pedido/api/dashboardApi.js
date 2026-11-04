@@ -94,14 +94,42 @@ export const fetchPerformanceFuncionarios = async (startDate, endDate) => {
  * Reutiliza GET /pedidos com filtro de datas e enriquece com cálculo de atraso.
  */
 export const fetchPedidosLista = async (startDate, endDate) => {
-  const { data } = await http.get("/pedidos", {
-    params: { startDate: formatDate(startDate), endDate: formatDate(endDate) },
-  });
+  const params = { startDate: formatDate(startDate), endDate: formatDate(endDate) };
+  const { data } = await http.get("/pedidos", { params });
+  let pedidos;
+
+  if (Array.isArray(data)) {
+    pedidos = data;
+  } else if (Array.isArray(data?.content)) {
+    pedidos = [...data.content];
+    const pageSize = Number.isInteger(data.size) && data.size > 0
+      ? data.size
+      : data.content.length;
+    const totalPages = Number.isInteger(data.totalPages)
+      ? data.totalPages
+      : pageSize > 0 && Number.isFinite(data.totalElements)
+        ? Math.ceil(data.totalElements / pageSize)
+        : 1;
+
+    if (totalPages > 1 && pageSize === 0) {
+      throw new Error("A resposta paginada de pedidos não informa um tamanho de página válido.");
+    }
+
+    for (let page = 1; page < totalPages; page += 1) {
+      const { data: nextPage } = await http.get("/pedidos", {
+        params: { ...params, page, size: pageSize },
+      });
+      if (!Array.isArray(nextPage?.content)) {
+        throw new Error(`A página ${page} da resposta de pedidos não contém uma lista 'content'.`);
+      }
+      pedidos.push(...nextPage.content);
+    }
+  } else {
+    throw new Error("A resposta de pedidos deve ser uma lista ou conter uma lista 'content'.");
+  }
 
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
-
-  const pedidos = Array.isArray(data) ? data : [];
 
   return pedidos.map((p) => {
     const dataPedido = p.dataPedido ? String(p.dataPedido).substring(0, 10) : null;
