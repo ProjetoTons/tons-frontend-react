@@ -93,13 +93,13 @@ export default function StatsGrid({ onEditGoal }) {
 
       <KpiCard
         title="Aguardando Retirada"
-        value={stats.enviado || 0}
+        value={stats.aguardandoRetirada || 0}
         subtitle={`de ${total} pedidos`}
       />
 
       <KpiCard
         title="Enviada"
-        value={stats.aguardandoRetirada || 0}
+        value={stats.enviado || 0}
         subtitle={`de ${total} pedidos`}
       />
     </div>
