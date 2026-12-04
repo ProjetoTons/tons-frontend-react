@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { http } from "@/shared/api/http";
-import { setSession } from "@/shared/api/authToken";
+import { setSession, TERMOS_REDIRECT_KEY } from "@/shared/api/authToken";
+import { consultarStatusTermos } from "@/entities/usuario/api/termosApi";
 import { env } from "@/shared/config/env";
 
 export const useLogin = () => {
@@ -42,21 +43,31 @@ export const useLogin = () => {
             const response = await http.post("/login", {
                 email: formData.email,
                 senha: formData.senha,
-            });
+            }, { skipAuth: true });
 
             const { token, ...usuario } = response.data;
 
             setSession({ token, usuario });
 
-            // Redireciona conforme CNPJ do usuário
             const cnpjUsuario = (usuario.cnpj ?? "").replace(/\D/g, "");
+            const destino = cnpjUsuario && cnpjUsuario === env.cnpjGrafica
+                ? "/pedidos"
+                : "/portfolio";
 
-            if (cnpjUsuario && cnpjUsuario === env.cnpjGrafica) {
-                navigate("/pedidos");
+            sessionStorage.removeItem(TERMOS_REDIRECT_KEY);
+            const statusTermos = await consultarStatusTermos();
+
+            if (!statusTermos.aceito) {
+                navigate("/termos", { state: { from: destino } });
             } else {
-                navigate("/portfolio");
+                navigate(destino);
             }
         } catch (error) {
+            if (error.response?.config?.url?.includes("/termos/status")) {
+                setErrorMessage("Não foi possível verificar o aceite dos termos. Tente novamente.");
+                return;
+            }
+
             const status = error.response?.status;
 
             if (!error.response) {
