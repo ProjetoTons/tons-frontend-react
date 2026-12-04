@@ -1,7 +1,7 @@
 import React from "react";
 import InputForm from "@/shared/ui/molecules/FormField/FormField";
 import useRegisterEmployeFeature from "@/features/auth-register-employee/model/RegisterEmployeFeatureModel";
-import FileInputForm from "@/shared/ui/molecules/FormField/FileInputform";
+import FileInputForm from "@/shared/ui/molecules/FormField/fileInputform.jsx";
 import SelectForm from "@/shared/ui/molecules/FormField/SelectForm";
 import { Link } from "react-router-dom";
 import LoadingOverlay from "@/shared/ui/molecules/LoadingOverlay/LoadingOverlay";
