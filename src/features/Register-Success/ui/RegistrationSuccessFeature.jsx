@@ -114,9 +114,8 @@ export default function RegistrationSuccessFeature() {
       }
 
       // Notificações de boas-vindas (não bloqueia a tela de sucesso)
-      // Timeout curto (8s) para não travar se email/WhatsApp estiver fora
+      // Timeout curto (8s) para não travar se o e-mail estiver indisponível.
       const primeiroNome = dadosPessoais.fullName.trim().split(" ")[0];
-      const telefoneComDDI = "55" + apenasDigitos(dadosPessoais.phone);
 
       Promise.allSettled([
         http.post("/notificacao/enviar-email", {
@@ -124,11 +123,10 @@ export default function RegistrationSuccessFeature() {
           assunto: "Cadastro confirmado - Tons Personalizados",
           corpo: `Olá ${primeiroNome}!\n\nSeu cadastro na Tons foi confirmado.`,
         }, { skipAuth: true, timeout: 8000 }),
-        http.post(`/whatsapp/confirmar-cadastro/${telefoneComDDI}?nome=${encodeURIComponent(primeiroNome)}`, null, { skipAuth: true, timeout: 8000 }),
       ]).then((results) => {
-        results.forEach((r, i) => {
+        results.forEach((r) => {
           if (r.status === "rejected") {
-            console.error(`[Notificação ${i === 0 ? "Email" : "WhatsApp"}] falhou:`, r.reason?.response?.data ?? r.reason?.message);
+            console.error("[Notificação por e-mail] falhou:", r.reason?.response?.data ?? r.reason?.message);
           }
         });
       });
