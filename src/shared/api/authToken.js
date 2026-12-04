@@ -1,5 +1,6 @@
 const TOKEN_KEY = 'tons:authToken'
 const USER_KEY = 'tons:usuario'
+export const TERMOS_REDIRECT_KEY = 'tons:termosRedirect'
 
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY)

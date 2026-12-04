@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { env } from '@/shared/config/env'
-import { getToken, clearSession } from '@/shared/api/authToken'
+import { getToken, clearSession, TERMOS_REDIRECT_KEY } from '@/shared/api/authToken'
 
 export const http = axios.create({
   baseURL: env.apiUrl,
@@ -28,6 +28,17 @@ http.interceptors.response.use(
       if (!window.location.pathname.startsWith('/login')) {
         window.location.href = '/login'
       }
+    }
+    if (
+      error.response?.status === 403 &&
+      error.response.data?.codigo === 'TERMOS_NAO_ACEITOS' &&
+      window.location.pathname !== '/termos'
+    ) {
+      sessionStorage.setItem(
+        TERMOS_REDIRECT_KEY,
+        `${window.location.pathname}${window.location.search}${window.location.hash}`,
+      )
+      window.location.href = '/termos'
     }
     return Promise.reject(error)
   },

@@ -22,6 +22,7 @@ import DashboardPedidosPage from '@/pages/dashboards/DashboardPedidosPage'
 import NovoPedidoPage from '@/pages/novo-pedido/NovoPedidoPage'
 import EditarPedidoPage from '@/pages/editar-pedido/EditarPedidoPage'
 import ConfiguracoesPage from '@/pages/configuracoes/ConfiguracoesPage'
+import TermsPage from '@/pages/termos/TermsPage'
 
 export function AppRouter() {
   return (
@@ -34,6 +35,7 @@ export function AppRouter() {
         <Route path="/portfolio" element={<ClientRoute><PortfolioPage /></ClientRoute>} />
         {/* Logins e cadastros*/}
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/termos" element={<TermsPage />} />
         <Route path="/login/esqueci-senha" element={<ForgotPasswordPage />} />
         <Route path="/login/reset-senha" element={<ResetPasswordPage />} />
         <Route path="/cadastro/cliente" element={<RegisterClientPage />} />

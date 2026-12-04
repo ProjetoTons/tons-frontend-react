@@ -63,7 +63,7 @@ export default function RegistrationSuccessFeature() {
         const loginRes = await http.post("/login", {
           email: dadosPessoais.email,
           senha: dadosPessoais.password,
-        });
+        }, { skipAuth: true });
         const { token, ...usuario } = loginRes.data;
         setSession({ token, usuario });
         usuarioId = usuario.id;
