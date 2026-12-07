@@ -323,6 +323,7 @@ export default function ConfiguracoesWidget() {
         nome: form.nomeCompleto.trim(),
         email: form.email.trim(),
         telefone: telefoneLimpo,
+        dataNascimento: form.dataNascimento || null,
         idEmpresa: empresaId || null,
       };
 
@@ -480,12 +481,12 @@ export default function ConfiguracoesWidget() {
               {errors.email && <p className="text-[11px] text-red-500 mt-1">{errors.email}</p>}
             </div>
             <div>
-              <label className={labelClass}>Data de Nascimento</label>
+              <label htmlFor="dataNascimento" className={labelClass}>Data de Nascimento</label>
               <input
-                type="text"
+                id="dataNascimento"
+                type="date"
                 value={form.dataNascimento}
                 onChange={handleChange("dataNascimento")}
-                placeholder="09/15/1985"
                 className={inputClass}
               />
             </div>

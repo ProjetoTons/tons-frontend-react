@@ -197,12 +197,11 @@ export default function useRegisterEmployeFeature() {
             await employeeApi.criar(payload);
 
             // ==========================================
-            // 4. NOTIFICAÇÕES E REDIRECIONAMENTO (Mantidos)
+            // 4. NOTIFICAÇÃO POR E-MAIL
             // ==========================================
             const primeiroNome = formData.nome.trim().split(" ")[0];
-            const telefoneComDDI = "55" + String(formData.telefone).replace(/\D/g, "");
 
-            console.log("[DEBUG] Enviando notificações para:", formData.email.trim(), telefoneComDDI);
+            console.log("[DEBUG] Enviando notificação por e-mail para:", formData.email.trim());
 
             const results = await Promise.allSettled([
                 http.post("/notificacao/enviar-email", {
@@ -210,16 +209,13 @@ export default function useRegisterEmployeFeature() {
                     assunto: "Cadastro confirmado - Tons Personalizados",
                     corpo: `Olá ${primeiroNome}!\n\nSeu cadastro na Tons foi confirmado.`,
                 }, { skipAuth: true }),
-
-                http.post(`/whatsapp/confirmar-cadastro/${telefoneComDDI}?nome=${encodeURIComponent(primeiroNome)}`, null, { skipAuth: true }),
             ]);
 
-            results.forEach((r, i) => {
-                const canal = i === 0 ? "Email" : "WhatsApp";
+            results.forEach((r) => {
                 if (r.status === "fulfilled") {
-                    console.log(`[DEBUG] ${canal} enviado com sucesso:`, r.value?.data);
+                    console.log("[DEBUG] E-mail enviado com sucesso:", r.value?.data);
                 } else {
-                    console.error(`[DEBUG] ${canal} FALHOU:`, r.reason?.response?.status, r.reason?.response?.data ?? r.reason?.message);
+                    console.error("[DEBUG] E-mail FALHOU:", r.reason?.response?.status, r.reason?.response?.data ?? r.reason?.message);
                 }
             });
 

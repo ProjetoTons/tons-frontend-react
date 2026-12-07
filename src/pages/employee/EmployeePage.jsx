@@ -1,5 +1,5 @@
 import TopNavBar from "@/widgets/topnav-grafica/TopNavBar";
-import EmployeeManagerWidget from "@/widgets/employee-manager/EmployeeManagerWidget";
+import EmployeeManagerWidget from "@/widgets/Employee-manager/EmployeeManagerWidget.jsx";
 
 export default function EmployeePage() {
   
