@@ -17,6 +17,7 @@ export default function RegistrationSuccessFeature() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isConfirmed, setIsConfirmed] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [completionWarnings, setCompletionWarnings] = useState([]);
 
   // Guard: se cair direto em /cadastro/sucesso sem ter passado pelos steps,
   // volta para o início do fluxo.
@@ -69,6 +70,10 @@ export default function RegistrationSuccessFeature() {
         usuarioId = usuario.id;
       } catch (loginErr) {
         console.error("Login silencioso falhou:", loginErr);
+        setCompletionWarnings((warnings) => [
+          ...warnings,
+          "Não foi possível iniciar a sessão para vincular a empresa e salvar o endereço. Acesse sua conta para conferir esses dados.",
+        ]);
       }
 
       // 3) Se houver CNPJ, cadastra a empresa e vincula ao usuário
@@ -88,11 +93,20 @@ export default function RegistrationSuccessFeature() {
               nome: dadosPessoais.fullName,
               email: dadosPessoais.email,
               telefone: apenasDigitos(dadosPessoais.phone),
-              empresaId: resultado.id,
+              idEmpresa: resultado.id,
             });
+          } else {
+            setCompletionWarnings((warnings) => [
+              ...warnings,
+              "A empresa foi informada, mas não foi possível obter seu identificador para vinculá-la à conta.",
+            ]);
           }
         } catch (empErr) {
           console.error("Erro ao cadastrar/vincular empresa:", empErr);
+          setCompletionWarnings((warnings) => [
+            ...warnings,
+            "Não foi possível cadastrar ou vincular a empresa à conta.",
+          ]);
         }
       }
 
@@ -110,6 +124,10 @@ export default function RegistrationSuccessFeature() {
           });
         } catch (endErr) {
           console.error("Erro ao salvar endereço:", endErr);
+          setCompletionWarnings((warnings) => [
+            ...warnings,
+            "Não foi possível salvar o endereço informado.",
+          ]);
         }
       }
 
@@ -348,6 +366,19 @@ export default function RegistrationSuccessFeature() {
             <p className="text-sm text-gray-500 mb-8 max-w-sm">
               Seu cadastro foi concluído com sucesso. Agora você já pode acessar a plataforma e explorar nossos serviços.
             </p>
+
+            {completionWarnings.length > 0 && (
+              <div role="alert" className="w-full mb-6 p-4 bg-amber-50 border border-amber-200 rounded-sm text-left">
+                <p className="text-xs font-semibold text-amber-900 mb-2">
+                  A conta foi criada, mas alguns dados complementares precisam de atenção:
+                </p>
+                <ul className="space-y-1">
+                  {completionWarnings.map((warning) => (
+                    <li key={warning} className="text-xs text-amber-800">{warning}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             <Link
               to="/login"
