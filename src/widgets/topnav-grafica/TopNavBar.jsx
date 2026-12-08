@@ -54,7 +54,7 @@ function TopNavBar({ onNavClick, currentPage = "pedidos" }) {
           className={`font-['Inter:Medium',sans-serif] font-medium text-xs lg:text-sm xl:text-[16px] pb-[6px] transition-colors cursor-pointer ${currentPage === "portfolio" ? "text-[#161616] border-b-2 border-[#fdf210]" : "text-[#6b7280] hover:text-[#161616]"
             }`}
         >
-          Portifólio
+          Portfólio
         </button>
         )}
 

@@ -18,7 +18,11 @@ import {
   obterErroRazaoSocial,
 } from "@/shared/lib/utils/dataValidation";
 import axios from "axios";
-import { consultarCnpj } from "@/entities/empresa/api/empresaApi";
+import {
+  atualizarEmpresa,
+  cadastrarEmpresa,
+  consultarCnpj,
+} from "@/entities/empresa/api/empresaApi";
 import RedefinirSenhaModal from "@/features/redefinir-senha/RedefinirSenhaModal";
 import { getUsuario } from "@/shared/api/authToken";
 import {
@@ -237,6 +241,14 @@ export default function ConfiguracoesWidget() {
   // Errors state
   const [errors, setErrors] = useState({});
 
+  const possuiDadosEmpresa = () =>
+    Boolean(
+      form.razaoSocial.trim() ||
+      form.cnpj.trim() ||
+      form.telefoneComercial.trim() ||
+      form.emailCorporativo.trim()
+    );
+
   // Modal redefinir senha
   const [isRedefinirSenhaOpen, setIsRedefinirSenhaOpen] = useState(false);
 
@@ -280,6 +292,13 @@ export default function ConfiguracoesWidget() {
     }
 
     // Empresa
+    if (empresaId || possuiDadosEmpresa()) {
+      if (!form.razaoSocial.trim()) novosErros.razaoSocial = "Razão social é obrigatória.";
+      if (!form.cnpj.trim()) novosErros.cnpj = "CNPJ é obrigatório.";
+      if (!form.telefoneComercial.trim()) novosErros.telefoneComercial = "Telefone comercial é obrigatório.";
+      if (!form.emailCorporativo.trim()) novosErros.emailCorporativo = "E-mail corporativo é obrigatório.";
+    }
+
     if (form.razaoSocial) {
       const erroRazao = obterErroRazaoSocial(form.razaoSocial);
       if (erroRazao) novosErros.razaoSocial = erroRazao;
@@ -324,10 +343,7 @@ export default function ConfiguracoesWidget() {
         email: form.email.trim(),
         telefone: telefoneLimpo,
         dataNascimento: form.dataNascimento || null,
-        idEmpresa: empresaId || null,
       };
-
-      await atualizarUsuario(userId, payload);
 
       // Endereço: usar endpoint dedicado (POST cria, PUT atualiza)
       if (cepLimpo && form.logradouro.trim()) {
@@ -344,11 +360,38 @@ export default function ConfiguracoesWidget() {
         setEnderecoExiste(true);
       }
 
+      let empresaIdAtualizado = empresaId;
+      if (empresaId || possuiDadosEmpresa()) {
+        const empresaPayload = {
+          nomeFantasia: form.razaoSocial.trim(),
+          email: form.emailCorporativo.trim(),
+          telefone: form.telefoneComercial.replace(/\D/g, ""),
+          razaoSocial: form.razaoSocial.trim(),
+          cnpj: form.cnpj.replace(/\D/g, ""),
+        };
+
+        if (empresaId) {
+          await atualizarEmpresa(empresaId, empresaPayload);
+        } else {
+          const resultado = await cadastrarEmpresa(empresaPayload);
+          if (!resultado.id) {
+            throw new Error("Empresa cadastrada, mas não foi possível obter seu identificador para vinculá-la à conta.");
+          }
+          empresaIdAtualizado = resultado.id;
+          setEmpresaId(resultado.id);
+        }
+      }
+
+      await atualizarUsuario(userId, {
+        ...payload,
+        idEmpresa: empresaIdAtualizado || null,
+      });
+
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 4000);
     } catch (err) {
       console.error("Erro ao salvar configurações:", err);
-      const msg = err.response?.data || "Erro ao salvar. Tente novamente.";
+      const msg = err.response?.data || err.message || "Erro ao salvar. Tente novamente.";
       setSaveError(typeof msg === "string" ? msg : "Erro ao salvar.");
       setTimeout(() => setSaveError(null), 5000);
     } finally {

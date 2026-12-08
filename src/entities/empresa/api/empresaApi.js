@@ -61,3 +61,21 @@ export async function cadastrarEmpresa(payload) {
   }
 }
 
+/**
+ * Atualiza os dados gerais obrigatórios de uma empresa.
+ * PUT /empresas/{id}
+ *
+ * @param {number|string} id
+ * @param {{
+ *   nomeFantasia: string,
+ *   email: string,
+ *   telefone: string,
+ *   razaoSocial: string,
+ *   cnpj: string,
+ * }} payload
+ */
+export async function atualizarEmpresa(id, payload) {
+  const { data } = await http.put(`/empresas/${id}`, payload)
+  return data
+}
+

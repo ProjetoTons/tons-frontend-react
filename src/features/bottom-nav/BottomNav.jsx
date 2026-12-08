@@ -8,7 +8,7 @@ export default function BottomNav() {
   const usuario = getUsuario();
 
   const items = [
-    { path: '/portfolio', label: 'PORTIFÓLIO', key: 'portfolio', icon: 'home' },
+    { path: '/portfolio', label: 'PORTFÓLIO', key: 'portfolio', icon: 'home' },
     { path: '/lista-interesse', label: 'LISTA DE INTERESSE', key: 'lista-interesse', icon: 'list' },
     { path: '/historico-pedidos', label: 'HISTÓRICO', key: 'historico', icon: 'clock' },
     { path: '/meus-pedidos', label: 'MEUS PEDIDOS', key: 'meus-pedidos', icon: 'bag' },
