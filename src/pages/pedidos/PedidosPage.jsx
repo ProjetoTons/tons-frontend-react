@@ -5,7 +5,8 @@ import PageHeader from "@/widgets/page-header/PageHeader";
 import OrderTable from "@/widgets/order-table/OrderTable";
 import CancelarPedidoModal from "@/features/cancelar-pedido/CancelarPedidoModal";
 import { fetchPedidos, updatePedido, cancelarPedido } from "@/entities/pedido/api/pedidosApi";
-import { getUsuario } from "@/shared/api/authToken";
+import { employeeApi } from "@/entities/employee/api/employeeApi";
+import { getUsuario, setSession } from "@/shared/api/authToken";
 import { ROLE_TABS_ACCESS } from "@/shared/config/permissions";
 import { useSweetAlert } from "@/shared/lib/hooks/sweetAlert";
 
@@ -27,10 +28,70 @@ export default function PedidosPage() {
   const [cancelTarget, setCancelTarget] = useState(null);
 
   // 1. Extrai as roles dinamicamente do array de acessos
-  const rawUser = getUsuario() || { id: null, nome: "Usuário", acessos: [] };
+  const [rawUser, setRawUser] = useState(() =>
+    getUsuario() || { id: null, nome: "Usuário", acessos: [] }
+  );
   const isAdmin = rawUser.acessos?.some(a => a.role === 'Adm');
   const userRoles = rawUser.acessos?.map(a => a.role) || [];
   const userRolesKey = userRoles.join(",");
+  const rawUserId = rawUser.id;
+
+  useEffect(() => {
+    if (!rawUserId) return undefined;
+
+    let ignore = false;
+    let requestInProgress = false;
+
+    const sincronizarAcessos = async () => {
+      if (requestInProgress || document.visibilityState !== "visible") return;
+      requestInProgress = true;
+
+      try {
+        const perfilAtualizado = await employeeApi.buscarPorId(rawUserId);
+        if (ignore) return;
+        if (!Array.isArray(perfilAtualizado?.acessos)) return;
+
+        const usuarioSalvo = getUsuario() || { id: rawUserId, acessos: [] };
+        const acessosSalvos = (usuarioSalvo.acessos || [])
+          .map((acesso) => `${acesso.id}:${acesso.role}`)
+          .sort()
+          .join("|");
+        const acessosAtualizados = perfilAtualizado.acessos
+          .map((acesso) => `${acesso.id}:${acesso.role}`)
+          .sort()
+          .join("|");
+
+        if (acessosSalvos === acessosAtualizados) return;
+
+        const usuarioComAcessosAtualizados = {
+          ...usuarioSalvo,
+          ...perfilAtualizado,
+        };
+        setSession({ usuario: usuarioComAcessosAtualizados });
+        setRawUser(usuarioComAcessosAtualizados);
+      } catch {
+        return;
+      } finally {
+        requestInProgress = false;
+      }
+    };
+
+    const atualizarQuandoVisivel = () => {
+      if (document.visibilityState === "visible") sincronizarAcessos();
+    };
+
+    const intervalId = window.setInterval(sincronizarAcessos, 30_000);
+    window.addEventListener("focus", sincronizarAcessos);
+    document.addEventListener("visibilitychange", atualizarQuandoVisivel);
+    sincronizarAcessos();
+
+    return () => {
+      ignore = true;
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", sincronizarAcessos);
+      document.removeEventListener("visibilitychange", atualizarQuandoVisivel);
+    };
+  }, [rawUserId]);
   
   // Mantemos o "rolePrincipal" simulado para os componentes filhos não quebrarem
   const rolePrincipal = isAdmin ? 'Adm' : (userRoles[0] || "");

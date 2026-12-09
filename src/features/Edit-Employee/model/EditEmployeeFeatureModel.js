@@ -5,6 +5,7 @@ import { obterErroEmail, obterErroNomeCompleto, obterErroTelefone } from "@/shar
 import { acessoApi, acessoToOption } from "@/entities/employee/api/acessoApi";
 import { employeeApi, toFuncionarioRequest } from "@/entities/employee/api/employeeApi";
 import { uploadImagem } from "@/shared/api/cloudnaryUpload";
+import { getUsuario, setSession } from "@/shared/api/authToken";
 
 export default function useEditEmployeeFeature() {
     const navigate = useNavigate();
@@ -193,7 +194,7 @@ export default function useEditEmployeeFeature() {
                     const resultado = await uploadImagem(formData.novaFoto);
                     linkDaFotoNaNuvem = resultado.url;
                     publicId = resultado.publicId;
-                } catch (error) {
+                } catch {
                     setErrorMessage("Erro ao editar foto de perfil.");
                 } finally {
                     setIsUploadingPhoto(false);
@@ -208,6 +209,17 @@ export default function useEditEmployeeFeature() {
 
             const payload = toFuncionarioRequest(dadosParaEnviar);
             await employeeApi.atualizar(id, payload);
+
+            const usuarioAtual = getUsuario();
+            if (String(usuarioAtual?.id) === String(id)) {
+                const perfilAtualizado = await employeeApi.buscarPorId(id);
+                if (perfilAtualizado) {
+                    setSession({
+                        usuario: { ...usuarioAtual, ...perfilAtualizado },
+                    });
+                }
+            }
+
             navigate("/funcionario");
         } catch (error) {
             const msg = error?.response?.data;
